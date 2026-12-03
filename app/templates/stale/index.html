@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Subscriptions to review{% endblock %}
+{% block content %}
+<h1>Subscriptions worth a second look</h1>
+<p class="muted">CQ-07 · active subscriptions not reviewed for {{ review_days }} days and without a paid payment in the last {{ paid_days }} days.</p>
+<form class="filters" method="get">
+  <label>Not reviewed for (days) <input type="number" name="review_days" min="1" value="{{ review_days }}"></label>
+  <label>No payment for (days) <input type="number" name="paid_days" min="1" value="{{ paid_days }}"></label>
+  <button>Apply</button>
+</form>
+<table>
+  <tr><th>Subscription</th><th>Provider</th><th class="num">Price</th><th>Last reviewed</th><th>Last paid</th><th></th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.subscription_name }}</td><td>{{ r.provider }}</td><td class="num">{{ r.price|money }} {{ r.currency }}</td>
+      <td>{{ r.last_reviewed_at|d }}</td><td>{{ r.last_paid_at|d }}</td>
+      <td><a href="/subscriptions/{{ r.subscription_id }}">Open</a></td></tr>
+  {% else %}<tr><td colspan="6">Nothing to review. All active subscriptions are up to date.</td></tr>{% endfor %}
+</table>
+{% endblock %}
