@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+<h1>Payment history</h1>
+<p><a class="btn" href="/payments/new">Record a payment</a></p>
+<form class="filters" method="get">
+  <label>Subscription <select name="subscription_id"><option value="">any</option>{% for s in subs %}<option value="{{ s.subscription_id }}" {{ 'selected' if f.get('subscription_id') == s.subscription_id|string }}>{{ s.name }}</option>{% endfor %}</select></label>
+  <label>Status <select name="status"><option value="">any</option>{% for st in statuses %}<option {{ 'selected' if f.get('status') == st }}>{{ st }}</option>{% endfor %}</select></label>
+  <label>Due from <input type="date" name="date_from" value="{{ f.get('date_from','') }}"></label>
+  <label>Due to <input type="date" name="date_to" value="{{ f.get('date_to','') }}"></label>
+  <button>Apply</button>
+</form>
+<table>
+  <tr><th>Due</th><th>Subscription</th><th class="num">Amount</th><th>Status</th><th>Paid at</th><th>Method</th><th>Note</th><th>Actions</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.due_at|d }}</td><td>{{ r.subscription }}</td><td class="num">{{ r.amount|money }} {{ r.currency }}</td>
+      <td><span class="badge {{ r.status }}">{{ r.status }}</span></td><td>{{ r.paid_at|dt }}</td>
+      <td>{{ r.method or '–' }}</td><td>{{ r.note or '' }}</td>
+      <td class="actions"><a href="/payments/{{ r.payment_id }}/edit">Edit</a>
+        <form method="post" action="/payments/{{ r.payment_id }}/delete" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="8">No payments match the filters.</td></tr>{% endfor %}
+</table>
+{% endblock %}
