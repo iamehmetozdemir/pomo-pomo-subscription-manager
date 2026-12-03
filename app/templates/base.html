@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Pomo Pomo{% endblock %} · Subscription Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">Pomo Pomo</a>
+  <nav>
+    {% if g.user %}
+      {% if g.user.role == 'admin' %}
+        <a href="/admin/users">Accounts</a>
+        <a href="/admin/commitments">Top spenders</a>
+        <a href="/admin/providers">Providers</a>
+        <a href="/admin/plans">Plans</a>
+        <a href="/admin/categories">Categories</a>
+        <a href="/catalog/top">Popular plans</a>
+      {% else %}
+        <a href="/dashboard">Dashboard</a>
+        <a href="/subscriptions">Subscriptions</a>
+        <a href="/catalog">Catalog</a>
+        <a href="/payments">Payments</a>
+        <a href="/payment-methods">Methods</a>
+        <a href="/reminders">Reminders</a>
+        <a href="/alerts">Price alerts</a>
+        <a href="/review/stale">To review</a>
+        <a href="/payments/stats">Stats</a>
+      {% endif %}
+    {% endif %}
+  </nav>
+  <div class="account">
+    {% if g.user %}
+      {% if g.user.role != 'admin' %}<a href="/profile">{{ g.user.display_name or g.user.email }}</a>{% else %}<span>admin</span>{% endif %}
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link">Log out</button>
+      </form>
+    {% else %}
+      <a href="/login">Log in</a> <a href="/register">Register</a>
+    {% endif %}
+  </div>
+</header>
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="container small">BBF302E Database Systems · Team Pomo Pomo · Fall 2026</footer>
+</body>
+</html>
