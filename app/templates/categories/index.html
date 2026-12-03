@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<h1>Categories</h1>
+<form method="post" class="filters">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Name <input name="name" required maxlength="50"></label>
+  <label>Description <input name="description" maxlength="255"></label>
+  <button>Add category</button>
+</form>
+<table>
+  <tr><th>Name</th><th>Description</th><th class="num">Subscriptions</th><th>Actions</th></tr>
+  {% for c in categories %}
+  <tr><td>{{ c.name }}</td><td>{{ c.description or '' }}</td><td class="num">{{ c.in_use }}</td>
+      <td class="actions"><a href="/admin/categories/{{ c.category_id }}/edit">Edit</a>
+        <form method="post" action="/admin/categories/{{ c.category_id }}/delete" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if c.in_use %}<select name="move_to" required><option value="">move to…</option>{% for o in categories if o.category_id != c.category_id %}<option value="{{ o.category_id }}">{{ o.name }}</option>{% endfor %}</select>{% endif %}
+          <button class="danger">Delete</button></form></td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

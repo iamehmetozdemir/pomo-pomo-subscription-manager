@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Subscriptions{% endblock %}
+{% block content %}
+<h1>My subscriptions</h1>
+<p><a class="btn" href="/subscriptions/new">Add subscription</a></p>
+<form class="filters" method="get">
+  <label>Status <select name="status"><option value="">any</option>{% for s in statuses %}<option {{ 'selected' if f.get('status') == s }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Category <select name="category"><option value="">any</option>{% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if f.get('category') == c.category_id|string }}>{{ c.name }}</option>{% endfor %}</select></label>
+  <label>Provider <input name="provider" value="{{ f.get('provider','') }}"></label>
+  <label>Renews by <input type="date" name="due_before" value="{{ f.get('due_before','') }}"></label>
+  <label>Max price <input name="max_price" inputmode="decimal" value="{{ f.get('max_price','') }}"></label>
+  <label>Sort <select name="sort">{% for k in sorts %}<option value="{{ k }}" {{ 'selected' if f.get('sort') == k }}>{{ k.replace('_',' ') }}</option>{% endfor %}</select></label>
+  <button>Apply</button>
+</form>
+<table>
+  <tr><th>Name</th><th>Category</th><th class="num">Price</th><th>Interval</th><th>Next renewal</th><th>Status</th><th>Actions</th></tr>
+  {% for r in rows %}
+  <tr><td><a href="/subscriptions/{{ r.subscription_id }}">{{ r.name }}</a></td><td>{{ r.category }}</td>
+      <td class="num">{{ r.price|money }} {{ r.currency }}</td><td>{{ r.billing_interval }}</td>
+      <td>{{ r.next_renewal_date|d }}</td><td><span class="badge {{ r.status }}">{{ r.status }}</span></td>
+      <td class="actions"><a href="/subscriptions/{{ r.subscription_id }}/edit">Edit</a>
+        <form method="post" action="/subscriptions/{{ r.subscription_id }}/delete" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="7">No subscriptions match the filters.</td></tr>{% endfor %}
+</table>
+{% endblock %}

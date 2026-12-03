@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if s else 'New' }} subscription{% endblock %}
+{% block content %}
+{% set v = request.form if request.method == 'POST' else (s or {}) %}
+<h1>{{ 'Edit subscription' if s else 'New subscription' }}</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Plan <select name="plan_id" required>
+    {% for p in plans %}<option value="{{ p.plan_id }}" {{ 'selected' if (s and s.plan_id == p.plan_id) or (not s and preselect == p.plan_id) }}>{{ p.provider }} – {{ p.plan_name }} ({{ p.default_price|money }} {{ p.currency }}/{{ p.billing_interval }})</option>{% endfor %}
+  </select></label>
+  <label>Category <select name="category_id" required>{% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if s and s.category_id == c.category_id }}>{{ c.name }}</option>{% endfor %}</select></label>
+  <label>Custom name (optional) <input name="custom_name" maxlength="100" value="{{ (s.custom_name if s else '') or '' }}"></label>
+  <label>Price {{ '' if s else '(empty = plan price)' }} <input name="price" inputmode="decimal" {{ 'required' if s }} value="{{ s.price if s else '' }}"></label>
+  <label>Currency <select name="currency"><option value="">{{ '' if s else '(plan currency)' }}</option>{% for c in currencies %}<option {{ 'selected' if s and s.currency == c }}>{{ c }}</option>{% endfor %}</select></label>
+  <label>Billing interval <select name="billing_interval"><option value="">{{ '' if s else '(plan interval)' }}</option>{% for i in intervals %}<option {{ 'selected' if s and s.billing_interval == i }}>{{ i }}</option>{% endfor %}</select></label>
+  <label>Start date <input type="date" name="start_date" required value="{{ s.start_date if s else today }}"></label>
+  <label>Next renewal date {{ '' if s else '(empty = one interval after start)' }} <input type="date" name="next_renewal_date" {{ 'required' if s }} value="{{ s.next_renewal_date if s else '' }}"></label>
+  {% if s %}<label>Status <select name="status">{% for st in statuses %}<option {{ 'selected' if s.status == st }}>{{ st }}</option>{% endfor %}</select></label>{% endif %}
+  <button>Save</button> <a class="btn secondary" href="/subscriptions">Cancel</a>
+</form>
+{% endblock %}
