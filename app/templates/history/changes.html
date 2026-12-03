@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Change history{% endblock %}
+{% block content %}
+<h1>Change history · {{ sub.name }}</h1>
+<p class="muted">Changes of plan, price and status are recorded automatically when you edit a subscription. Rows are never updated. Only erroneous entries may be deleted.</p>
+<table>
+  <tr><th>When</th><th>Type</th><th>Old value</th><th>New value</th><th>Note</th><th></th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.changed_at|dt }}</td><td>{{ r.change_type }}</td><td>{{ r.old_value }}</td><td>{{ r.new_value }}</td><td>{{ r.note or '' }}</td>
+      <td><form method="post" action="/changes/{{ r.change_id }}/delete" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Delete (erroneous)</button></form></td></tr>
+  {% else %}<tr><td colspan="6">No changes recorded yet.</td></tr>{% endfor %}
+</table>
+<p><a href="/subscriptions/{{ sub.subscription_id }}">← Back to the subscription</a></p>
+{% endblock %}
