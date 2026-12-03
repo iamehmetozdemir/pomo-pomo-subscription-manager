@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Price alerts{% endblock %}
+{% block content %}
+<h1>Price increases with a reminder due soon</h1>
+<p class="muted">CQ-06 · price increases of your subscriptions that have at least one pending reminder in the next seven days.</p>
+<table>
+  <tr><th>Subscription</th><th>Changed</th><th class="num">Old price</th><th class="num">New price</th><th class="num">Increase</th><th>Next reminder</th></tr>
+  {% for r in rows %}
+  <tr><td><a href="/subscriptions/{{ r.subscription_id }}">{{ r.subscription_name }}</a></td><td>{{ r.changed_at|d }}</td>
+      <td class="num">{{ r.old_price|money }} {{ r.currency }}</td><td class="num">{{ r.new_price|money }} {{ r.currency }}</td>
+      <td class="num">{{ r.increase_pct ~ ' %' if r.increase_pct is not none else 'n/a' }}</td><td>{{ r.next_reminder_at|dt }}</td></tr>
+  {% else %}<tr><td colspan="6">No price increase with an upcoming reminder.</td></tr>{% endfor %}
+</table>
+{% endblock %}

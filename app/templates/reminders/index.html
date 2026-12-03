@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Reminders{% endblock %}
+{% block content %}
+<h1>Reminders</h1>
+<p><a class="btn" href="/reminders/new">New reminder</a></p>
+<form class="filters" method="get">
+  <label>Status <select name="status"><option value="">any</option>{% for s in statuses %}<option {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}</select></label>
+  <button>Apply</button>
+</form>
+<table>
+  <tr><th>Subscription</th><th>Remind at</th><th>Channel</th><th>Status</th><th>Completed</th><th>Renews</th><th>Actions</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.subscription }}</td><td>{{ r.remind_at|dt }}</td><td>{{ r.channel }}</td>
+      <td><span class="badge {{ r.status }}">{{ r.status }}</span></td><td>{{ r.completed_at|dt }}</td><td>{{ r.next_renewal_date|d }}</td>
+      <td class="actions">
+        {% if r.status == 'pending' %}<form method="post" action="/reminders/{{ r.reminder_id }}/complete" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary">Done</button></form>{% endif %}
+        <a href="/reminders/{{ r.reminder_id }}/edit">Reschedule</a>
+        <form method="post" action="/reminders/{{ r.reminder_id }}/delete" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="7">No reminders.</td></tr>{% endfor %}
+</table>
+{% endblock %}
