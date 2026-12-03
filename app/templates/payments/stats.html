@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Payment statistics{% endblock %}
+{% block content %}
+<h1>Payment statistics</h1>
+<p class="muted">CQ-04 · paid total and failure rate per <b>due month</b> and currency (a payment counts for the month in which it was due).</p>
+<form class="filters" method="get"><label>Rows (months × currency) <input type="number" name="months" min="1" max="60" value="{{ months }}"></label><button>Apply</button></form>
+<table>
+  <tr><th>Due month</th><th>Currency</th><th class="num">Payments</th><th class="num">Paid total</th><th class="num">Failure rate</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.due_month.strftime('%Y-%m') }}</td><td>{{ r.currency }}</td><td class="num">{{ r.payment_count }}</td>
+      <td class="num">{{ r.paid_total|money }}</td><td class="num">{{ r.failure_rate_pct }} %</td></tr>
+  {% else %}<tr><td colspan="5">No payments recorded.</td></tr>{% endfor %}
+</table>
+{% endblock %}
