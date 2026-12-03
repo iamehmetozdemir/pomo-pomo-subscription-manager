@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if p else 'Record' }} payment{% endblock %}
+{% block content %}
+<h1>{{ 'Edit payment' if p else 'Record a payment' }}</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if p %}<p class="muted">The subscription of a payment cannot be changed. Delete the record and create a new one instead.</p>
+  {% else %}<label>Subscription <select name="subscription_id" required>{% for s in subs %}<option value="{{ s.subscription_id }}" {{ 'selected' if preselect == s.subscription_id }}>{{ s.name }} ({{ s.price|money }} {{ s.currency }})</option>{% endfor %}</select></label>{% endif %}
+  <label>Amount <input name="amount" required inputmode="decimal" value="{{ p.amount if p else '' }}"></label>
+  <label>Currency <select name="currency">{% for c in currencies %}<option {{ 'selected' if p and p.currency == c }}>{{ c }}</option>{% endfor %}</select></label>
+  <label>Due date <input type="date" name="due_at" required value="{{ p.due_at if p else today }}"></label>
+  <label>Status <select name="status">{% for st in statuses %}<option {{ 'selected' if (p and p.status == st) or (not p and st == 'paid') }}>{{ st }}</option>{% endfor %}</select></label>
+  <label>Paid at (empty = now, only for paid/refunded) <input type="datetime-local" name="paid_at" value="{{ p.paid_at.strftime('%Y-%m-%dT%H:%M') if p and p.paid_at else '' }}"></label>
+  <label>Payment method <select name="payment_method_id"><option value="">none</option>{% for m in methods %}<option value="{{ m.payment_method_id }}" {{ 'selected' if p and p.payment_method_id == m.payment_method_id }}>{{ m.label }}</option>{% endfor %}</select></label>
+  <label>Note <input name="note" maxlength="255" value="{{ (p.note if p else '') or '' }}"></label>
+  <button>Save</button> <a class="btn secondary" href="/payments">Cancel</a>
+</form>
+{% endblock %}

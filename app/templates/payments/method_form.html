@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Edit payment method{% endblock %}
+{% block content %}
+<h1>Edit payment method</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Label <input name="label" required maxlength="50" value="{{ m.label }}"></label>
+  <label>Type <select name="method_type">{% for t in types %}<option {{ 'selected' if t == m.method_type }}>{{ t }}</option>{% endfor %}</select></label>
+  <label>Masked details <input name="masked_details" maxlength="30" value="{{ m.masked_details or '' }}"></label>
+  <label><span><input type="checkbox" name="is_default" {{ 'checked' if m.is_default }} style="min-width:0"> Default method</span></label>
+  <button>Save</button> <a class="btn secondary" href="/payment-methods">Cancel</a>
+</form>
+{% endblock %}

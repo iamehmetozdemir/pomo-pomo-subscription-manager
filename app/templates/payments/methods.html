@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Payment methods{% endblock %}
+{% block content %}
+<h1>Payment methods</h1>
+<p class="muted">Only masked details are stored (for example “**** 1234”). Never enter a full card number, CVV or bank password.</p>
+<form method="post" action="/payment-methods/new" class="filters">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Label <input name="label" required maxlength="50"></label>
+  <label>Type <select name="method_type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select></label>
+  <label>Masked details <input name="masked_details" maxlength="30" placeholder="**** 1234"></label>
+  <label><span><input type="checkbox" name="is_default" style="min-width:0"> Default</span></label>
+  <button>Save method</button>
+</form>
+<table>
+  <tr><th>Label</th><th>Type</th><th>Masked details</th><th>Default</th><th>Actions</th></tr>
+  {% for m in methods %}
+  <tr><td>{{ m.label }}</td><td>{{ m.method_type }}</td><td>{{ m.masked_details or '' }}</td>
+      <td>{% if m.is_default %}<span class="badge active">default</span>{% endif %}</td>
+      <td class="actions"><a href="/payment-methods/{{ m.payment_method_id }}/edit">Edit</a>
+        <form method="post" action="/payment-methods/{{ m.payment_method_id }}/delete" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="5">No payment methods yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}
