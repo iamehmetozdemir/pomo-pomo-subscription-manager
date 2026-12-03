@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<h1>My profile</h1>
+<p class="muted">{{ p.email }} · member since {{ p.created_at|d }}</p>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Display name <input name="display_name" required maxlength="100" value="{{ p.display_name }}"></label>
+  <label>Preferred currency
+    <select name="preferred_currency">{% for c in currencies %}<option {{ 'selected' if c == p.preferred_currency }}>{{ c }}</option>{% endfor %}</select></label>
+  <label>Time zone
+    <select name="timezone">{% for z in timezones %}<option {{ 'selected' if z == p.timezone }}>{{ z }}</option>{% endfor %}</select></label>
+  <label>Reminder channel
+    <select name="reminder_preference">{% for r in preferences %}<option {{ 'selected' if r == p.reminder_preference }}>{{ r }}</option>{% endfor %}</select></label>
+  <button>Save profile</button>
+</form>
+<h2>Delete my account</h2>
+<form method="post" action="/profile/delete" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p>This permanently removes your profile, subscriptions, payments, reminders and history.</p>
+  <label>Confirm with your password <input type="password" name="password" required></label>
+  <button class="danger">Delete account</button>
+</form>
+{% endblock %}
