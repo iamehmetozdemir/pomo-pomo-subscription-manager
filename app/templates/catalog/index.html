@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Catalog{% endblock %}
+{% block content %}
+<h1>Provider and plan catalog</h1>
+<form class="filters" method="get">
+  <label>Search <input name="q" value="{{ q }}" placeholder="provider or plan"></label>
+  <label>Currency <select name="currency"><option value="">any</option>{% for c in currencies %}<option {{ 'selected' if c == currency }}>{{ c }}</option>{% endfor %}</select></label>
+  <label>Interval <select name="interval"><option value="">any</option>{% for i in intervals %}<option {{ 'selected' if i == interval }}>{{ i }}</option>{% endfor %}</select></label>
+  <label>Sort by <select name="sort">{% for k in sorts %}<option value="{{ k }}" {{ 'selected' if k == sort }}>{{ k.replace('_', ' ') }}</option>{% endfor %}</select></label>
+  <button>Apply</button>
+</form>
+<p class="muted">{{ plans|length }} plan(s) of active providers.</p>
+<table>
+  <tr><th>Provider</th><th>Plan</th><th>Description</th><th class="num">Default price</th><th>Interval</th><th></th></tr>
+  {% for p in plans %}
+  <tr><td>{{ p.provider }}</td><td>{{ p.plan_name }}</td><td>{{ p.description or '' }}</td>
+      <td class="num">{{ p.default_price|money }} {{ p.currency }}</td><td>{{ p.billing_interval }}</td>
+      <td>{% if g.user.role == 'user' %}<a href="/subscriptions/new?plan_id={{ p.plan_id }}">Subscribe</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6">No plan matches the filters.</td></tr>{% endfor %}
+</table>
+{% endblock %}
