@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Plans{% endblock %}
+{% block content %}
+<h1>Plans</h1>
+<form method="post" class="filters">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Provider <select name="provider_id">{% for p in providers %}<option value="{{ p.provider_id }}">{{ p.name }}</option>{% endfor %}</select></label>
+  <label>Plan name <input name="plan_name" required maxlength="100"></label>
+  <label>Description <input name="description"></label>
+  <label>Default price <input name="default_price" required inputmode="decimal"></label>
+  <label>Currency <select name="currency">{% for c in currencies %}<option>{{ c }}</option>{% endfor %}</select></label>
+  <label>Interval <select name="billing_interval">{% for i in intervals %}<option>{{ i }}</option>{% endfor %}</select></label>
+  <button>Add plan</button>
+</form>
+<table>
+  <tr><th>Provider</th><th>Plan</th><th class="num">Price</th><th>Interval</th><th class="num">In use</th><th>Actions</th></tr>
+  {% for p in plans %}
+  <tr><td>{{ p.provider }}</td><td>{{ p.plan_name }}</td><td class="num">{{ p.default_price|money }} {{ p.currency }}</td>
+      <td>{{ p.billing_interval }}</td><td class="num">{{ p.in_use }}</td>
+      <td class="actions"><a href="/admin/plans/{{ p.plan_id }}/edit">Edit</a>
+        <form method="post" action="/admin/plans/{{ p.plan_id }}/delete" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Delete</button></form></td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

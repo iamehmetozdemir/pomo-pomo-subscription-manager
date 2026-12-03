@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Edit plan{% endblock %}
+{% block content %}
+<h1>Edit plan</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Provider <select name="provider_id">{% for pr in providers %}<option value="{{ pr.provider_id }}" {{ 'selected' if pr.provider_id == p.provider_id }}>{{ pr.name }}</option>{% endfor %}</select></label>
+  <label>Plan name <input name="plan_name" required maxlength="100" value="{{ p.plan_name }}"></label>
+  <label>Description <input name="description" value="{{ p.description or '' }}"></label>
+  <label>Default price <input name="default_price" required inputmode="decimal" value="{{ p.default_price }}"></label>
+  <label>Currency <select name="currency">{% for c in currencies %}<option {{ 'selected' if c == p.currency }}>{{ c }}</option>{% endfor %}</select></label>
+  <label>Interval <select name="billing_interval">{% for i in intervals %}<option {{ 'selected' if i == p.billing_interval }}>{{ i }}</option>{% endfor %}</select></label>
+  <button>Save</button> <a class="btn secondary" href="/admin/plans">Cancel</a>
+</form>
+{% endblock %}
