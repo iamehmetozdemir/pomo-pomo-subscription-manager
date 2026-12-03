@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ s.provider }} {{ s.plan_name }}{% endblock %}
+{% block content %}
+<h1>{{ s.custom_name or (s.provider ~ ' ' ~ s.plan_name) }}</h1>
+<div class="card">
+  <p><span class="badge {{ s.status }}">{{ s.status }}</span> · {{ category }} · {{ s.provider }} / {{ s.plan_name }}</p>
+  <p><b>{{ s.price|money }} {{ s.currency }}</b> per {{ s.billing_interval }} · started {{ s.start_date|d }} · next renewal <b>{{ s.next_renewal_date|d }}</b></p>
+  <p class="muted">Last reviewed {{ s.last_reviewed_at|dt }}</p>
+  <a class="btn" href="/subscriptions/{{ s.subscription_id }}/edit">Edit</a>
+  <form method="post" action="/subscriptions/{{ s.subscription_id }}/review" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary">Mark as reviewed</button></form>
+  <a class="btn secondary" href="/subscriptions/{{ s.subscription_id }}/changes">Change history</a>
+  <a class="btn secondary" href="/payments?subscription_id={{ s.subscription_id }}">Payments</a>
+  <a class="btn secondary" href="/reminders/new?subscription_id={{ s.subscription_id }}">Add reminder</a>
+</div>
+{% endblock %}
