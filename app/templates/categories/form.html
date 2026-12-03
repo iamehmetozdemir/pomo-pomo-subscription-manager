@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Edit category{% endblock %}
+{% block content %}
+<h1>Edit category</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Name <input name="name" required maxlength="50" value="{{ c.name }}"></label>
+  <label>Description <input name="description" maxlength="255" value="{{ c.description or '' }}"></label>
+  <button>Save</button> <a class="btn secondary" href="/admin/categories">Cancel</a>
+</form>
+{% endblock %}
