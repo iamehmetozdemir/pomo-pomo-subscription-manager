@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Providers{% endblock %}
+{% block content %}
+<h1>Providers</h1>
+<form method="post" class="filters">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Name <input name="name" required maxlength="100"></label>
+  <label>Website <input name="website_url" maxlength="255"></label>
+  <label>Support page <input name="support_url" maxlength="255"></label>
+  <button>Add provider</button>
+</form>
+<table>
+  <tr><th>Name</th><th>Website</th><th class="num">Plans</th><th>Active</th><th>Actions</th></tr>
+  {% for p in providers %}
+  <tr><td>{{ p.name }}</td><td>{{ p.website_url or '' }}</td><td class="num">{{ p.plan_count }}</td>
+      <td><span class="badge {{ 'active' if p.is_active else 'cancelled' }}">{{ 'yes' if p.is_active else 'no' }}</span></td>
+      <td class="actions"><a href="/admin/providers/{{ p.provider_id }}/edit">Edit</a>
+        <form method="post" action="/admin/providers/{{ p.provider_id }}/delete" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Delete</button></form></td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Edit provider{% endblock %}
+{% block content %}
+<h1>Edit provider</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Name <input name="name" required maxlength="100" value="{{ p.name }}"></label>
+  <label>Website <input name="website_url" maxlength="255" value="{{ p.website_url or '' }}"></label>
+  <label>Support page <input name="support_url" maxlength="255" value="{{ p.support_url or '' }}"></label>
+  <label><span><input type="checkbox" name="is_active" {{ 'checked' if p.is_active }} style="min-width:0"> Active</span></label>
+  <button>Save</button> <a class="btn secondary" href="/admin/providers">Cancel</a>
+</form>
+{% endblock %}
