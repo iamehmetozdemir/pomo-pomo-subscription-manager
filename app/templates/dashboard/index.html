@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="grid">
+  <div class="stat"><b>{{ active }}</b>active subscriptions</div>
+  {% for cur, total in totals.items() %}<div class="stat"><b>{{ total|money }} {{ cur }}</b>estimated per month</div>{% endfor %}
+  <div class="stat"><b>{{ renewals|length }}</b>renewals in the next {{ days }} days</div>
+</div>
+<h2>Monthly spend by category <span class="muted">(CQ-01)</span></h2>
+<table>
+  <tr><th>Category</th><th class="num">Subscriptions</th><th class="num">Per month</th></tr>
+  {% for r in by_category %}<tr><td>{{ r.category }}</td><td class="num">{{ r.subscription_count }}</td><td class="num">{{ r.monthly_total|money }} {{ r.currency }}</td></tr>
+  {% else %}<tr><td colspan="3">No active subscriptions yet.</td></tr>{% endfor %}
+</table>
+<h2>Upcoming renewals <span class="muted">(CQ-02)</span></h2>
+<form class="filters" method="get"><label>Next <input type="number" name="days" min="1" max="365" value="{{ days }}"> days</label><button>Show</button></form>
+<table>
+  <tr><th>Subscription</th><th>Renews</th><th class="num">Price</th><th>Reminder</th></tr>
+  {% for r in renewals %}
+  <tr><td><a href="/subscriptions/{{ r.subscription_id }}">{{ r.subscription_name }}</a></td><td>{{ r.next_renewal_date|d }}</td>
+      <td class="num">{{ r.price|money }} {{ r.currency }}</td>
+      <td>{% if r.has_pending_reminder %}<span class="badge pending">reminder set</span>{% else %}<a href="/reminders/new?subscription_id={{ r.subscription_id }}">add reminder</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4">Nothing renews in this period.</td></tr>{% endfor %}
+</table>
+{% endblock %}
