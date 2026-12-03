@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<h1>Create an account</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>E-mail <input type="email" name="email" required value="{{ request.form.get('email','') }}"></label>
+  <label>Display name <input name="display_name" required maxlength="100" value="{{ request.form.get('display_name','') }}"></label>
+  <label>Password (min. 8 characters) <input type="password" name="password" required minlength="8"></label>
+  <button>Register</button>
+</form>
+{% endblock %}
